@@ -83,12 +83,14 @@ class MyLoadVideo:
 NODE_CLASS_MAPPINGS = {
     "MyLoadVideo": MyLoadVideo,
     "MySplitImageBatch": MySplitImageBatch,
+    "MyDropLastFrames": MyDropLastFrames,
 }
 
 # 节点显示名称映射（可选）
 NODE_DISPLAY_NAME_MAPPINGS = {
     "MyLoadVideo": "My Load Video",
     "MySplitImageBatch": "My Split Image Batch",
+    "MyDropLastFrames": "My Drop Last Frames",
 }
 
 
@@ -127,5 +129,38 @@ class MySplitImageBatch:
         
         if len(selected_images) == 0:
             raise ValueError(f"No frames selected. Total frames: {total_frames}, start: {start_index}, length: {length}")
+        
+        return (selected_images, len(selected_images),)
+
+
+class MyDropLastFrames:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "images": ("IMAGE",),
+                "drop_last_n": ("INT", {"default": 5, "min": 0, "max": 999999, "step": 1, "display": "Drop Last N Frames"}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE", "INT",)
+    RETURN_NAMES = ("IMAGES", "frame_count",)
+    FUNCTION = "drop_last_frames"
+    CATEGORY = "image/video"
+    
+    @classmethod
+    def IS_CHANGED(cls, images, drop_last_n):
+        return len(images)
+    
+    def drop_last_frames(self, images, drop_last_n):
+        total_frames = len(images)
+        
+        if drop_last_n <= 0:
+            return (images, total_frames)
+        
+        if drop_last_n >= total_frames:
+            raise ValueError(f"Cannot drop {drop_last_n} frames from only {total_frames} frames")
+        
+        selected_images = images[:-drop_last_n]
         
         return (selected_images, len(selected_images),)
