@@ -32,18 +32,31 @@ Split or slice an IMAGE batch to extract specific frame ranges.
 - `IMAGES`: Sliced image batch
 - `frame_count`: Number of frames extracted
 
+### MyDropLastFrames
+Drop the last N frames from an IMAGE batch.
+
+**Parameters:**
+- `images`: Input IMAGE batch
+- `drop_last_n`: Number of frames to drop from the end (default: 5)
+
+**Output:**
+- `IMAGES`: Image batch with last N frames removed
+- `frame_count`: Number of frames remaining
+
 ## Installation
 
-### Method 1: Clone to custom_nodes
+### Method 1: Clone to custom_nodes (Recommended)
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/1123156819/comfyui-myloadvideo.git
 ```
 
-### Method 2: Download and extract
-1. Download the repository as ZIP
+**Note:** The main file is already named `__init__.py`, so no renaming is needed!
+
+### Method 2: Download ZIP
+1. Download from GitHub: [Download ZIP](https://github.com/1123156819/comfyui-myloadvideo/archive/refs/heads/main.zip)
 2. Extract to `ComfyUI/custom_nodes/comfyui-myloadvideo`
-3. Rename the main file to `__init__.py` if needed
+3. **No renaming needed!** The file is already `__init__.py`
 
 ## Requirements
 
@@ -57,27 +70,34 @@ These are typically pre-installed with ComfyUI.
 ## Usage Examples
 
 ### Example 1: Load Video and Extract First 100 Frames
-
 ```
 Load Video → VAE Decode → MySplitImageBatch (start=0, length=100) → Video Combine
 ```
 
 ### Example 2: Extract Middle Frames (50-150)
-
 ```
 Load Video → VAE Decode → MySplitImageBatch (start=50, length=100) → Video Combine
 ```
 
-### Example 3: Load Video with Frame Skip
-
+### Example 3: Drop Last 5 Frames
 ```
-Load Video → MySplitImageBatch (start=100, length=80) → VAE → Video Combine
+VAE Decode (200 frames) → MyDropLastFrames (drop_last_n=5) → Video Combine (195 frames)
 ```
 
 ### Example 4: Frame Sampling (Every 2nd Frame)
-
 ```
 Load Video → VAE Decode → MySplitImageBatch (start=0, length=50, select_every_nth=2) → Video Combine
+```
+
+### Example 5: Combined Usage
+```
+VAE Decode (200 frames)
+    ↓
+MySplitImageBatch (start=10, length=150)
+    ↓
+MyDropLastFrames (drop_last_n=5)
+    ↓
+Video Combine (145 frames)
 ```
 
 ## Parameter Details
@@ -99,12 +119,20 @@ Load Video → VAE Decode → MySplitImageBatch (start=0, length=50, select_ever
 | `length` | Int | 100 | Number of frames to extract |
 | `select_every_nth` | Int | 1 | Sample interval (1=all, 2=every 2nd, etc.) |
 
+### MyDropLastFrames
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `images` | IMAGE | Required | Input image batch |
+| `drop_last_n` | Int | 5 | Number of frames to drop from end |
+
 ## Use Cases
 
 1. **Video Trimming**: Load a video and trim to specific frame range
 2. **Frame Sampling**: Extract every Nth frame for analysis or processing
 3. **Batch Processing**: Process only specific portions of video sequences
 4. **Memory Optimization**: Load only needed frames to reduce memory usage
+5. **Remove Unwanted Frames**: Drop last N frames to remove artifacts at video end
 
 ## Troubleshooting
 

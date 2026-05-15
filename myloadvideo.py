@@ -164,3 +164,4 @@ class MyDropLastFrames:
         selected_images = images[:-drop_last_n]
         
         return (selected_images, len(selected_images),)
+        
